@@ -313,7 +313,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:cen
     <a href="blog/index.html">Blog</a>
   </div>
   <div style="display:flex;align-items:center;gap:1rem">
-  <button onclick="downloadCV()" id="dl-btn" style="font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:.45rem 1.1rem;background:transparent;border:1px solid var(--orange);color:var(--orange);cursor:none;transition:all .2s" onmouseenter="this.style.background='var(--orange)';this.style.color='var(--void)'" onmouseleave="this.style.background='transparent';this.style.color='var(--orange)'">⬇ Download CV</button>
+  <a href="Omar-Keita-CV.pdf" download="Omar-Keita-CV.pdf" id="dl-btn" style="text-decoration:none;font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:.45rem 1.1rem;background:transparent;border:1px solid var(--orange);color:var(--orange);cursor:none;transition:all .2s" onmouseenter="this.style.background='var(--orange)';this.style.color='var(--void)'" onmouseleave="this.style.background='transparent';this.style.color='var(--orange)'">⬇ Download CV</a>
   <div class="nav-status"><div class="status-dot"></div>Open to Work</div>
 </div>
 </nav>
@@ -660,24 +660,6 @@ window.addEventListener("scroll",()=>{
   document.querySelectorAll("[id]").forEach(s=>{if(window.scrollY>=s.offsetTop-130)cur=s.id});
   navLinks.forEach(a=>{a.classList.toggle("active",a.getAttribute("href")==="#"+cur)});
 });
-
-function downloadCV() {
-  // Force all skill bars to their final width before printing
-  document.querySelectorAll('.skill-fill').forEach(b => {
-    b.style.width = b.dataset.w + '%';
-    b.style.transition = 'none';
-  });
-  // Force all reveal elements visible
-  document.querySelectorAll('.reveal, .exp-item').forEach(el => {
-    el.style.opacity = '1';
-    el.style.transform = 'none';
-    el.style.transition = 'none';
-  });
-  // Small delay then print
-  setTimeout(() => {
-    window.print();
-  }, 100);
-}
 
 </script>
 </body>
