@@ -33,7 +33,7 @@
 </div>
 <img src="images/cover-exploring-data.svg" width="800" height="450" alt="">
 </header>
-<nav class="steps" aria-label="Lessons in this series"><ol><li><a href="reading-data.html"><span>1</span>Reading data</a></li><li><a href="cleaning-data.html"><span>2</span>Cleaning data</a></li><li><a href="exploring-data.html" aria-current=page><span>3</span>Exploring data</a></li></ol></nav>
+<nav class="steps" aria-label="Lessons in this series"><ol style="--n:3"><li><a href="reading-data.html"><span>1</span>Reading data</a></li><li><a href="cleaning-data.html"><span>2</span>Cleaning data</a></li><li><a href="exploring-data.html" aria-current=page><span>3</span>Exploring data</a></li></ol></nav>
 <div class="columns">
 <aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-open-the-clean-file">Step 1: open the clean file</a></li><li><a href="#step-2-work-out-the-money-from-each-sale">Step 2: work out the money from each sale</a></li><li><a href="#step-3-what-does-a-normal-sale-look-like">Step 3: what does a normal sale look like?</a></li><li><a href="#step-4-which-item-brings-in-the-most-money">Step 4: which item brings in the most money?</a></li><li><a href="#step-5-which-day-is-the-busiest">Step 5: which day is the busiest?</a></li><li><a href="#step-6-how-do-people-pay">Step 6: how do people pay?</a></li><li><a href="#what-we-learned">What we learned</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
 <div class="content">
@@ -290,7 +290,7 @@ Name: count, dtype: int64</pre></div>
 <p>A shop owner could use this to keep enough oil in stock and be ready for Saturdays. Remember one limit: we filled in 6 quantities ourselves in lesson 2, so the totals are close, not exact.</p>
 <p>You have now read, cleaned and explored a table. The same steps work on much larger ones. To practise, choose a small dataset about something you like, such as football, music or the weather, and go through the three lessons again with it.</p>
 <section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>Which single sale brought in the most money? Try to show the three biggest sales.</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">)</span></code></pre></div><p><code>nlargest(3, "total")</code> gives the 3 rows with the highest total. All three are sales of oil, and the biggest is 600 dalasi.</p></details></section>
-<nav class="pager" aria-label="Next and previous lesson"><a href="cleaning-data.html"><small>Previous lesson</small>Cleaning data with pandas</a><a class="next" href="index.html"><small>Finished</small>Back to all lessons</a></nav>
+<nav class="pager" aria-label="Next and previous lesson"><a href="cleaning-data.html"><small>Previous lesson</small>Cleaning data with pandas</a><a class="next" href="train-test-split.html"><small>Next series</small>Machine learning for beginners</a></nav>
 </div>
 </div>
 </article>

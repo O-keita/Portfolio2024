@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How logistic regression works | Omar Keita</title>
+<meta name="description" content="A simple model that turns clues into a chance, from 0 to 100%.">
+<meta property="og:title" content="How logistic regression works">
+<meta property="og:description" content="A simple model that turns clues into a chance, from 0 to 100%.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-logistic-regression.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/logistic-regression.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/logistic-regression.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#machine-learning-for-beginners">Machine learning for beginners</a> · lesson 2 of 4 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>How logistic regression works</h1>
+<p class="lede">A simple model that turns clues into a chance, from 0 to 100%.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/logistic-regression.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/students.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-logistic-regression.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol style="--n:4"><li><a href="train-test-split.html"><span>1</span>Train and test</a></li><li><a href="logistic-regression.html" aria-current=page><span>2</span>Logistic regression</a></li><li><a href="trees-and-forests.html"><span>3</span>Trees and forests</a></li><li><a href="evaluating-a-model.html"><span>4</span>Evaluation</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-get-the-data-ready">Step 1: get the data ready</a></li><li><a href="#step-2-see-the-idea-with-one-clue">Step 2: see the idea with one clue</a></li><li><a href="#step-3-train-the-model-with-all-the-clues">Step 3: train the model with all the clues</a></li><li><a href="#step-4-ask-for-predictions">Step 4: ask for predictions</a></li><li><a href="#step-5-see-what-the-model-learned">Step 5: see what the model learned</a></li><li><a href="#step-6-check-the-score">Step 6: check the score</a></li><li><a href="#when-to-use-it">When to use it</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>In lesson 1 we split 500 students into a training set and a test set. Now we train our first model to predict who may fail the final exam.</p>
+<p><strong>Logistic regression</strong> is a good first model. It is fast, and you can see why it gives each answer. The name contains "regression", but it is used to predict groups, such as failed or passed.</p>
+<p>The students are not real. I made up the table for practice, so the results tell us nothing about real students.</p>
+<h2 id="step-1-get-the-data-ready">Step 1: get the data ready</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/students.csv"</span>
+<span class="n">students</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours_studied"</span><span class="p">,</span> <span class="s2">"classes_missed"</span><span class="p">,</span> <span class="s2">"last_test"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">students</span><span class="p">[</span><span class="s2">"failed"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span></code></pre></div>
+<p>This is the same split as in lesson 1: 400 students for training and 100 for testing.</p>
+<h2 id="step-2-see-the-idea-with-one-clue">Step 2: see the idea with one clue</h2>
+<p>Let us use only the number of missed classes for a moment. We want the model to answer: with this many missed classes, what is the chance of failing?</p>
+<p>A chance must stay between 0 and 1, where 0 means "never" and 1 means "certain". A straight line does not work, because it would go below 0 and above 1. Logistic regression bends the line into an S shape that always stays between them.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+
+<span class="n">one_clue</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">()</span>
+<span class="n">one_clue</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">[[</span><span class="s2">"classes_missed"</span><span class="p">]],</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="n">missed</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"classes_missed"</span><span class="p">:</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">16</span><span class="p">)})</span>
+<span class="n">chance</span> <span class="o">=</span> <span class="n">one_clue</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">missed</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">X_train</span><span class="p">[</span><span class="s2">"classes_missed"</span><span class="p">],</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Students"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">missed</span><span class="p">[</span><span class="s2">"classes_missed"</span><span class="p">],</span> <span class="n">chance</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"darkorange"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Chance of failing"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">linestyle</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"More missed classes, higher chance of failing"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Classes missed"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Chance of failing"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="The chance of failing rises in an S shape as more classes are missed. Dots at the top are students who failed, dots at the bottom passed." src="images/logistic-regression-1.png"></div>
+<p>The blue dots are real answers from the table: at the top are students who failed, at the bottom are students who passed. A darker dot means many students in the same place.</p>
+<p>The orange line is what the model learned. It starts low and climbs as more classes are missed. The dashed line is at 0.5. Where the orange line is above it, the model says "failed". Below it, the model says "passed".</p>
+<h2 id="step-3-train-the-model-with-all-the-clues">Step 3: train the model with all the clues</h2>
+<p>One clue is not enough. A student may miss many classes but study hard at home. So we give the model all three.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+<span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">LogisticRegression(max_iter=1000)</pre></div>
+<p>The first line creates an empty model. The second line, <code>fit</code>, is where the learning happens. The model looks at the 400 training students and searches for the settings that match their real results best.</p>
+<p><code>max_iter=1000</code> lets it take up to 1,000 small steps while it searches. The grey or blue box that appears only describes the model.</p>
+<h2 id="step-4-ask-for-predictions">Step 4: ask for predictions</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">first</span> <span class="o">=</span> <span class="n">X_test</span><span class="o">.</span><span class="n">head</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">first</span><span class="p">[</span><span class="s2">"chance_of_failing"</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="o">.</span><span class="n">head</span><span class="p">())[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">first</span><span class="p">[</span><span class="s2">"prediction"</span><span class="p">]</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+<span class="n">first</span><span class="p">[</span><span class="s2">"real_answer"</span><span class="p">]</span> <span class="o">=</span> <span class="n">y_test</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="n">first</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>hours_studied</th>
+      <th>classes_missed</th>
+      <th>last_test</th>
+      <th>chance_of_failing</th>
+      <th>prediction</th>
+      <th>real_answer</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>153</th>
+      <td>5.5</td>
+      <td>5</td>
+      <td>49</td>
+      <td>0.30</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>286</th>
+      <td>4.0</td>
+      <td>7</td>
+      <td>52</td>
+      <td>0.63</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>393</th>
+      <td>4.0</td>
+      <td>7</td>
+      <td>54</td>
+      <td>0.59</td>
+      <td>1</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>491</th>
+      <td>3.5</td>
+      <td>3</td>
+      <td>60</td>
+      <td>0.17</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>281</th>
+      <td>2.0</td>
+      <td>9</td>
+      <td>44</td>
+      <td>0.94</td>
+      <td>1</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>These are five students the model has never seen.</p>
+<ul>
+<li><code>predict_proba</code> gives the chance. It returns two columns, the chance of passing and the chance of failing. <code>[:, 1]</code> takes the second one, because Python counts from 0.</li>
+<li><code>predict</code> gives the final answer: 1 when the chance of failing is above 0.5, and 0 otherwise.</li>
+</ul>
+<p>The chance tells you more than the answer alone. A student at 0.52 and a student at 0.98 both get "failed", but the model is much surer about the second one.</p>
+<p>Look at the third student, number 393. The model said they would fail, but they passed. Every model makes mistakes, and lesson 4 is about counting them.</p>
+<h2 id="step-5-see-what-the-model-learned">Step 5: see what the model learned</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">coef_</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">index</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">hours_studied    -0.431
+classes_missed    0.446
+last_test        -0.066
+dtype: float64</pre></div>
+<p>Each clue has a number called a <strong>coefficient</strong>. Look at the sign first:</p>
+<ul>
+<li><strong>Plus</strong> pushes the chance of failing up. Missing classes does this.</li>
+<li><strong>Minus</strong> pushes it down. Studying more hours and a better last test do this.</li>
+</ul>
+<p>The model adds these pushes together, then the S shape turns the total into a chance.</p>
+<p>Do not compare the sizes directly. The number for <code>last_test</code> looks tiny, but it is for one single mark out of 100, while the number for <code>classes_missed</code> is for one whole class.</p>
+<p>Also be careful with the word "because". The model shows that these things go together in our table. It does not prove that one causes the other.</p>
+<h2 id="step-6-check-the-score">Step 6: check the score</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Correct on the test set:"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Correct on the test set: 0.86</pre></div>
+<p>The model is right for 86 of the 100 test students. The lazy guess from lesson 1 was right for 62, so the model has learned something useful.</p>
+<p>This score is called <strong>accuracy</strong>. It does not tell the whole story, and lesson 4 explains why.</p>
+<h2 id="when-to-use-it">When to use it</h2>
+<p><strong>Good for:</strong> a first model, yes or no questions, and cases where you must explain the answer to other people.</p>
+<p><strong>Weak when:</strong> the pattern has turns that a simple push up or down cannot describe. For example, if both very little and very much sleep were bad for exams, this model would miss it unless you prepared the data to show it.</p>
+<p>In the next lesson, we meet two models that can follow such turns.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>A new student studies 2 hours a week, missed 9 classes and got 40 in the last test. What does the model say?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">new_student</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"hours_studied"</span><span class="p">:</span> <span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">"classes_missed"</span><span class="p">:</span> <span class="p">[</span><span class="mi">9</span><span class="p">],</span> <span class="s2">"last_test"</span><span class="p">:</span> <span class="p">[</span><span class="mi">40</span><span class="p">]})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">new_student</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">new_student</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span></code></pre></div><p>The model predicts 1, which means failed, with a chance of about 96%. A teacher should read this as "talk to this student soon", not as a fact about the future.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><a href="train-test-split.html"><small>Previous lesson</small>Training and testing a model</a><a class="next" href="trees-and-forests.html"><small>Next lesson</small>How decision trees and random forests work</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>

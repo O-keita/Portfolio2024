@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training and testing a model | Omar Keita</title>
+<meta name="description" content="What a model is, and why you must hide some of your data from it.">
+<meta property="og:title" content="Training and testing a model">
+<meta property="og:description" content="What a model is, and why you must hide some of your data from it.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-train-test-split.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/train-test-split.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/train-test-split.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#machine-learning-for-beginners">Machine learning for beginners</a> · lesson 1 of 4 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>Training and testing a model</h1>
+<p class="lede">What a model is, and why you must hide some of your data from it.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/train-test-split.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/students.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-train-test-split.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol style="--n:4"><li><a href="train-test-split.html" aria-current=page><span>1</span>Train and test</a></li><li><a href="logistic-regression.html"><span>2</span>Logistic regression</a></li><li><a href="trees-and-forests.html"><span>3</span>Trees and forests</a></li><li><a href="evaluating-a-model.html"><span>4</span>Evaluation</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-open-the-data">Step 1: open the data</a></li><li><a href="#step-2-separate-the-clues-from-the-answer">Step 2: separate the clues from the answer</a></li><li><a href="#step-3-hide-some-of-the-data">Step 3: hide some of the data</a></li><li><a href="#step-4-check-the-split">Step 4: check the split</a></li><li><a href="#step-5-find-the-score-to-beat">Step 5: find the score to beat</a></li><li><a href="#three-rules-to-remember">Three rules to remember</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>A teacher wants to know which students may fail the final exam, early enough to help them. The school has records of past students: how many hours they studied, how many classes they missed, their last test score, and whether they failed.</p>
+<p>We could try to write rules by hand, such as "if a student misses more than 8 classes, warn the teacher". But why 8? And what if that student studies a lot?</p>
+<p><strong>Machine learning</strong> works the other way round. We show the computer many past examples, and it finds the pattern for us. What it learns is called a <strong>model</strong>. We can then give the model a new student and ask what it expects.</p>
+<p>This lesson prepares the data for that. You should know how to open a table with pandas. If you do not, start with <a target="_blank" rel="noopener" href="https://omarkeita.tech/blog/reading-data.html">Reading data with pandas</a>.</p>
+<h2 id="step-1-open-the-data">Step 1: open the data</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/students.csv"</span>
+<span class="n">students</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="n">students</span><span class="o">.</span><span class="n">head</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>student_id</th>
+      <th>hours_studied</th>
+      <th>classes_missed</th>
+      <th>last_test</th>
+      <th>failed</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>5.5</td>
+      <td>7</td>
+      <td>57</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>4.5</td>
+      <td>5</td>
+      <td>65</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>4.5</td>
+      <td>5</td>
+      <td>47</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>5.5</td>
+      <td>3</td>
+      <td>44</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>4.0</td>
+      <td>3</td>
+      <td>20</td>
+      <td>1</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>Each row is one past student:</p>
+<ul>
+<li><code>student_id</code>: a number that identifies the student</li>
+<li><code>hours_studied</code>: hours of study in a week</li>
+<li><code>classes_missed</code>: how many classes they missed</li>
+<li><code>last_test</code>: their last test score, out of 100</li>
+<li><code>failed</code>: 1 means they failed the final exam, 0 means they passed</li>
+</ul>
+<p>The students are not real. I made up the table for practice, so the results tell us nothing about real students.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">students</span><span class="p">[</span><span class="s2">"failed"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">failed
+0    308
+1    192
+Name: count, dtype: int64</pre></div>
+<p>We have 500 students. 308 passed and 192 failed.</p>
+<h2 id="step-2-separate-the-clues-from-the-answer">Step 2: separate the clues from the answer</h2>
+<p>A model needs two things: the clues, and the answer it should learn to predict.</p>
+<ul>
+<li>The clues are called <strong>features</strong>. By habit, people save them under the name <code>X</code>.</li>
+<li>The answer is called the <strong>target</strong>. By habit, it is saved as <code>y</code>.</li>
+</ul>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours_studied"</span><span class="p">,</span> <span class="s2">"classes_missed"</span><span class="p">,</span> <span class="s2">"last_test"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">students</span><span class="p">[</span><span class="s2">"failed"</span><span class="p">]</span></code></pre></div>
+<p>We left out <code>student_id</code>. It is only a label. Student 300 is not more likely to fail than student 20 because of the number, so it is not a useful clue.</p>
+<p>The answer here is one of two groups, failed or passed. Predicting a group is called <strong>classification</strong>. Predicting a number, such as the exact exam score, is called <strong>regression</strong>.</p>
+<h2 id="step-3-hide-some-of-the-data">Step 3: hide some of the data</h2>
+<p>Imagine a teacher who gives the class 20 practice questions, then uses the same 20 questions in the exam. A student who memorised the answers would get full marks without understanding anything. A fair exam uses new questions.</p>
+<p>A model has the same problem. If we test it on the students it learned from, a high score may only mean that it memorised them. So we split the table in two:</p>
+<ul>
+<li>The <strong>training set</strong> is what the model learns from. These are the practice questions.</li>
+<li>The <strong>test set</strong> stays hidden until the end. This is the exam.</li>
+</ul>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Training:"</span><span class="p">,</span> <span class="n">X_train</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Testing:"</span><span class="p">,</span> <span class="n">X_test</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Training: (400, 3)
+Testing: (100, 3)</pre></div>
+<p><strong>scikit-learn</strong>, written <code>sklearn</code> in code, is a free tool for machine learning. Its <code>train_test_split</code> shuffles the students and splits them for us. It gives back four pieces:</p>
+<ul>
+<li><code>X_train</code> and <code>y_train</code>: the clues and answers for training, 400 students</li>
+<li><code>X_test</code> and <code>y_test</code>: the clues and answers for testing, 100 students</li>
+</ul>
+<p>The words inside the brackets are settings:</p>
+<ul>
+<li><code>test_size=0.2</code> keeps 20% for testing. The other 80% is for training. This is a common choice, not a law.</li>
+<li><code>random_state=42</code> makes the shuffle come out the same each time, so you get the same numbers as this page. The 42 has no special meaning.</li>
+<li><code>stratify=y</code> keeps the share of failed students about the same in both parts.</li>
+</ul>
+<h2 id="step-4-check-the-split">Step 4: check the split</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Failed in training:"</span><span class="p">,</span> <span class="n">y_train</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Failed in testing:"</span><span class="p">,</span> <span class="n">y_test</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Failed in training: 0.385
+Failed in testing: 0.38</pre></div>
+<p>The target is made of 1s and 0s, so its mean is the share of 1s. About 38% of the students failed in both parts. The split is fair.</p>
+<p>Without <code>stratify</code>, we could be unlucky and get a test set with far too many or too few failed students.</p>
+<h2 id="step-5-find-the-score-to-beat">Step 5: find the score to beat</h2>
+<p>Before training anything, ask how well a lazy guess would do. Most students passed, so suppose we say "passed" for everyone.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Correct guesses:"</span><span class="p">,</span> <span class="p">(</span><span class="n">y_test</span> <span class="o">==</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(),</span> <span class="s2">"out of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">y_test</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Correct guesses: 62 out of 100</pre></div>
+<p>The lazy guess is right for 62 of the 100 test students. Yet it is useless, because it never finds a single student who needs help.</p>
+<p>This is called a <strong>baseline</strong>. A model that scores 65 may sound fine until you know that guessing gives 62.</p>
+<h2 id="three-rules-to-remember">Three rules to remember</h2>
+<ol>
+<li><strong>Never train on the test set.</strong> Once the model has seen those students, the exam is no longer fair.</li>
+<li><strong>Leave the test set for the end.</strong> If you keep changing the model until the test score looks good, you are slowly fitting it to the test.</li>
+<li><strong>Use only clues you would have in real life.</strong> The final exam mark would make predictions almost perfect, but nobody has it before the exam. This mistake is called <strong>data leakage</strong>.</li>
+</ol>
+<p>The data is ready. In the next lesson, we train our first model.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>Split the data again, but keep 30% for testing. How many students are in each part?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">A_train</span><span class="p">,</span> <span class="n">A_test</span><span class="p">,</span> <span class="n">b_train</span><span class="p">,</span> <span class="n">b_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.3</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">A_train</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">A_test</span><span class="p">))</span></code></pre></div><p>There are 350 students for training and 150 for testing. More test students give a more reliable score, but the model has fewer examples to learn from. We used new names here so that the original split is not lost.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><span></span><a class="next" href="logistic-regression.html"><small>Next lesson</small>How logistic regression works</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>

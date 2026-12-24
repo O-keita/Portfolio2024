@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How decision trees and random forests work | Omar Keita</title>
+<meta name="description" content="One model asks a list of questions. The other asks hundreds of trees and combines their answers.">
+<meta property="og:title" content="How decision trees and random forests work">
+<meta property="og:description" content="One model asks a list of questions. The other asks hundreds of trees and combines their answers.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-trees-and-forests.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/trees-and-forests.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/trees-and-forests.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#machine-learning-for-beginners">Machine learning for beginners</a> · lesson 3 of 4 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>How decision trees and random forests work</h1>
+<p class="lede">One model asks a list of questions. The other asks hundreds of trees and combines their answers.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/trees-and-forests.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/students.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-trees-and-forests.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol style="--n:4"><li><a href="train-test-split.html"><span>1</span>Train and test</a></li><li><a href="logistic-regression.html"><span>2</span>Logistic regression</a></li><li><a href="trees-and-forests.html" aria-current=page><span>3</span>Trees and forests</a></li><li><a href="evaluating-a-model.html"><span>4</span>Evaluation</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-get-the-data-ready">Step 1: get the data ready</a></li><li><a href="#step-2-grow-a-small-tree">Step 2: grow a small tree</a></li><li><a href="#step-3-let-the-tree-grow-as-much-as-it-wants">Step 3: let the tree grow as much as it wants</a></li><li><a href="#step-4-plant-a-forest">Step 4: plant a forest</a></li><li><a href="#step-5-which-clues-did-the-forest-use-most">Step 5: which clues did the forest use most?</a></li><li><a href="#which-one-should-you-use">Which one should you use?</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>Logistic regression adds up pushes. A decision tree works in a different way, and it is close to how people decide: it asks one question at a time.</p>
+<p>In this lesson, we train one tree and watch it make a famous mistake. Then we fix part of the problem by training a whole forest.</p>
+<p>The students are not real. I made up the table for practice, so the results tell us nothing about real students.</p>
+<h2 id="step-1-get-the-data-ready">Step 1: get the data ready</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/students.csv"</span>
+<span class="n">students</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours_studied"</span><span class="p">,</span> <span class="s2">"classes_missed"</span><span class="p">,</span> <span class="s2">"last_test"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">students</span><span class="p">[</span><span class="s2">"failed"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span></code></pre></div>
+<p>This is the same split as before: 400 students for training and 100 for testing.</p>
+<h2 id="step-2-grow-a-small-tree">Step 2: grow a small tree</h2>
+<p>A <strong>decision tree</strong> is a list of yes or no questions. Each answer leads to another question, until you reach a final answer.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span><span class="p">,</span> <span class="n">plot_tree</span>
+
+<span class="n">small_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">max_depth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">small_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="n">plot_tree</span><span class="p">(</span><span class="n">small_tree</span><span class="p">,</span> <span class="n">feature_names</span><span class="o">=</span><span class="nb">list</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">),</span> <span class="n">class_names</span><span class="o">=</span><span class="p">[</span><span class="s2">"passed"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">],</span>
+          <span class="n">filled</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">impurity</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">fontsize</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="A decision tree with two levels of questions. The first asks whether 6 or fewer classes were missed." src="images/trees-and-forests-1.png"></div>
+<p>Start at the top box and follow the arrows. If the sentence in the box is true, go left. If it is false, go right.</p>
+<ul>
+<li>The <strong>first line</strong> is the question. The first one asks whether the student missed 6.5 classes or fewer, which means 6 or fewer.</li>
+<li><strong>samples</strong> is how many training students reached that box.</li>
+<li><strong>value</strong> is how many of them passed and how many failed, in that order.</li>
+<li><strong>class</strong> is the answer the tree would give there.</li>
+</ul>
+<p>A darker colour means that the tree is surer. Two boxes next to each other can give the same answer, but one of them is surer than the other.</p>
+<p>How does it choose the questions? It tries many possible ones and keeps the one that separates passed and failed students best. Then it does the same again inside each group.</p>
+<p><code>max_depth=2</code> allows only two questions in a row, so that the drawing stays small.</p>
+<h2 id="step-3-let-the-tree-grow-as-much-as-it-wants">Step 3: let the tree grow as much as it wants</h2>
+<p>If two questions are good, are twenty better? Let us remove the limit and compare the score on the training students with the score on the test students.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">big_tree</span> <span class="o">=</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">big_tree</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Small tree, training:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">small_tree</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Small tree, testing: "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">small_tree</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Big tree, training:  "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">big_tree</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Big tree, testing:   "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">big_tree</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Small tree, training: 0.77
+Small tree, testing:  0.8
+Big tree, training:   0.99
+Big tree, testing:    0.76</pre></div>
+<p>The big tree is right for 99% of the students it learned from, but for only 76% of new ones. The small tree did worse in training and better in testing.</p>
+<p>The big tree kept asking questions until it had almost memorised the training students, including their odd cases. This is called <strong>overfitting</strong>. It is the student who memorised the practice questions and then met a new exam.</p>
+<p>The opposite is <strong>underfitting</strong>: a model so simple that it does badly even on the training set.</p>
+<h2 id="step-4-plant-a-forest">Step 4: plant a forest</h2>
+<p>One big tree follows its own training students too closely. But what if we grow 200 trees, make each one a little different, and combine their answers? Their separate mistakes partly cancel out. That is a <strong>random forest</strong>.</p>
+<p>Two things make the trees different:</p>
+<ul>
+<li>Each tree learns from its own random sample of the training students.</li>
+<li>At each question, a tree may look at only some of the clues, chosen at random.</li>
+</ul>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+
+<span class="n">forest</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">forest</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Forest, training:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">forest</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Forest, testing: "</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">forest</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Forest, training: 0.99</pre><pre class="out" tabindex="0">Forest, testing:  0.83</pre></div>
+<p><code>n_estimators=200</code> is the number of trees.</p>
+<p>The forest gets 83 of the 100 test students right, against 76 for the single big tree. It still scores 99% in training, so it has also learned some details that do not repeat. For a forest this is common, and the test score is the one to trust.</p>
+<h2 id="step-5-which-clues-did-the-forest-use-most">Step 5: which clues did the forest use most?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">importance</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">forest</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">X</span><span class="o">.</span><span class="n">columns</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">importance</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">importance</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"How much the forest used each clue"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Importance"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">importance</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="Bar chart of total sales by item: Oil 2760, Sugar 1750, Rice 1740, Onions 1150, Bread 735 dalasi." src="images/trees-and-forests-2.png"><pre class="out" tabindex="0">classes_missed    0.30
+hours_studied     0.31
+last_test         0.40
+dtype: float64</pre></div>
+<p>The three numbers add up to about 1, and a longer bar means that the clue helped more. The last test score helped most, with 0.40. The other two were close behind, at about 0.30 each.</p>
+<p>Unlike the coefficients in lesson 2, these numbers have no plus or minus. They say how much a clue was used, but not in which direction.</p>
+<h2 id="which-one-should-you-use">Which one should you use?</h2>
+<ul>
+<li><strong>Decision tree:</strong> very easy to draw and explain, but it overfits easily. Keep it small.</li>
+<li><strong>Random forest:</strong> usually more accurate than one tree, and it can follow patterns with turns. It is hard to explain, because nobody can read 200 trees.</li>
+<li><strong>Logistic regression:</strong> simple and clear, and on this data it scored 86, better than both.</li>
+</ul>
+<p>The more complex model did not win. This happens often enough that it is worth trying a simple model first.</p>
+<p>So far, we have compared models with one number. In the last lesson, we look at what that number hides.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>Train a forest whose trees can ask at most 4 questions in a row. What happens to the training and testing scores?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">limited</span> <span class="o">=</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">max_depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
+<span class="n">limited</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">limited</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <span class="nb">round</span><span class="p">(</span><span class="n">limited</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre></div><p>Training falls to 0.84 and testing rises to 0.87, so the limit reduced the overfitting. Do not try many settings and keep the one with the best test score, though. That breaks the rule from lesson 1. Lesson 4 shows a fairer way to compare.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><a href="logistic-regression.html"><small>Previous lesson</small>How logistic regression works</a><a class="next" href="evaluating-a-model.html"><small>Next lesson</small>How good is your model?</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>

@@ -70,7 +70,7 @@ p code,li code{background:var(--panel);color:var(--white);padding:.12em .35em;ov
 table{border-collapse:collapse;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:.4rem .9rem .4rem 0;text-align:right;white-space:nowrap;border-bottom:1px solid var(--border)}
 th{color:var(--soft);font-weight:400}
-.chart{display:block;width:100%;height:auto;background:#fff}
+.chart{display:block;max-width:100%;height:auto;background:#fff}
 .k,.kn,.kc{color:#ff9a52}.s1,.s2{color:var(--green)}.mi,.mf{color:#c4b5fd}.nb{color:var(--cyan)}
 
 /* Exercise */
@@ -84,7 +84,8 @@ summary{cursor:pointer;font-family:var(--mono);font-size:15px;color:var(--cyan);
 @media(min-width:1000px){.lesson>header{grid-template-columns:minmax(0,1fr) minmax(0,26rem);gap:4rem;align-items:center}}
 
 /* Where the reader is in the series */
-main .steps ol{list-style:none;padding:0;margin:0 0 2.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+main .steps ol{list-style:none;padding:0;margin:0 0 2.5rem;display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:.5rem}
+@media(max-width:600px){main .steps ol[style*="4"]{grid-template-columns:1fr 1fr}}
 .steps li{margin:0}
 .steps a{display:block;height:100%;padding:.75rem 0 .5rem;border-top:4px solid var(--border);color:var(--soft);text-decoration:none;font-size:1rem;line-height:1.35}
 .steps span{font-family:var(--mono);margin-right:.6rem}
@@ -104,7 +105,7 @@ main .steps ol{list-style:none;padding:0;margin:0 0 2.5rem;display:grid;grid-tem
 .post .meta{margin-bottom:0}
 .post p:not(.meta){margin-bottom:.9rem}
 .post img+.meta{margin-top:1.1rem;color:var(--orange)}
-main .posts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2.5rem 2rem}
+main .posts{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:2.5rem 2rem}
 .series{background:var(--deep);border:1px solid var(--border);padding:clamp(1.25rem,3.5vw,3rem)}
 .series+.series{margin-top:3rem}
 .series>header{max-width:46rem;margin-bottom:2.25rem}

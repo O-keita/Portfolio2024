@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How good is your model? | Omar Keita</title>
+<meta name="description" content="Accuracy, precision, recall and F1, explained by counting students.">
+<meta property="og:title" content="How good is your model?">
+<meta property="og:description" content="Accuracy, precision, recall and F1, explained by counting students.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-evaluating-a-model.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/evaluating-a-model.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/evaluating-a-model.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#machine-learning-for-beginners">Machine learning for beginners</a> · lesson 4 of 4 · about 6 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>How good is your model?</h1>
+<p class="lede">Accuracy, precision, recall and F1, explained by counting students.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/evaluating-a-model.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/students.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-evaluating-a-model.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol style="--n:4"><li><a href="train-test-split.html"><span>1</span>Train and test</a></li><li><a href="logistic-regression.html"><span>2</span>Logistic regression</a></li><li><a href="trees-and-forests.html"><span>3</span>Trees and forests</a></li><li><a href="evaluating-a-model.html" aria-current=page><span>4</span>Evaluation</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-train-the-three-models">Step 1: train the three models</a></li><li><a href="#step-2-count-each-kind-of-answer">Step 2: count each kind of answer</a></li><li><a href="#step-3-turn-the-counts-into-scores">Step 3: turn the counts into scores</a></li><li><a href="#step-4-choose-the-score-that-fits-the-problem">Step 4: choose the score that fits the problem</a></li><li><a href="#step-5-check-for-overfitting">Step 5: check for overfitting</a></li><li><a href="#step-6-was-it-luck">Step 6: was it luck?</a></li><li><a href="#our-choice">Our choice</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>We have trained three models to find students who may fail. Now we have to decide which one to trust, and for that we must know what kind of mistakes each one makes.</p>
+<p>The students are not real. I made up the table for practice, so the results tell us nothing about real students.</p>
+<h2 id="step-1-train-the-three-models">Step 1: train the three models</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">train_test_split</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/students.csv"</span>
+<span class="n">students</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+
+<span class="n">X</span> <span class="o">=</span> <span class="n">students</span><span class="p">[[</span><span class="s2">"hours_studied"</span><span class="p">,</span> <span class="s2">"classes_missed"</span><span class="p">,</span> <span class="s2">"last_test"</span><span class="p">]]</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">students</span><span class="p">[</span><span class="s2">"failed"</span><span class="p">]</span>
+
+<span class="n">X_train</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">y_test</span> <span class="o">=</span> <span class="n">train_test_split</span><span class="p">(</span>
+    <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">test_size</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">stratify</span><span class="o">=</span><span class="n">y</span>
+<span class="p">)</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.linear_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogisticRegression</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.tree</span><span class="w"> </span><span class="kn">import</span> <span class="n">DecisionTreeClassifier</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.ensemble</span><span class="w"> </span><span class="kn">import</span> <span class="n">RandomForestClassifier</span>
+
+<span class="n">models</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"Logistic regression"</span><span class="p">:</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">max_iter</span><span class="o">=</span><span class="mi">1000</span><span class="p">),</span>
+    <span class="s2">"Decision tree"</span><span class="p">:</span> <span class="n">DecisionTreeClassifier</span><span class="p">(</span><span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">),</span>
+    <span class="s2">"Random forest"</span><span class="p">:</span> <span class="n">RandomForestClassifier</span><span class="p">(</span><span class="n">n_estimators</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Logistic regression 0.86
+Decision tree 0.76</pre><pre class="out" tabindex="0">Random forest 0.83</pre></div>
+<p>These are the models from lessons 2 and 3. The <code>for</code> line repeats the two lines under it for each model, so we do not have to write them three times.</p>
+<p>The number is <strong>accuracy</strong>: the share of all answers that were right. Logistic regression got 86 of 100 students right.</p>
+<p>But 14 students got a wrong answer. Were they told that they would fail when they were fine? Or did we miss students who needed help? Accuracy does not say.</p>
+<h2 id="step-2-count-each-kind-of-answer">Step 2: count each kind of answer</h2>
+<p>A <strong>confusion matrix</strong> is a small table that counts right and wrong answers. The name sounds hard, but it only shows where the model gets confused.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfusionMatrixDisplay</span>
+
+<span class="n">best</span> <span class="o">=</span> <span class="n">models</span><span class="p">[</span><span class="s2">"Logistic regression"</span><span class="p">]</span>
+
+<span class="n">ConfusionMatrixDisplay</span><span class="o">.</span><span class="n">from_estimator</span><span class="p">(</span>
+    <span class="n">best</span><span class="p">,</span> <span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">,</span> <span class="n">display_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"passed"</span><span class="p">,</span> <span class="s2">"failed"</span><span class="p">],</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">"Blues"</span><span class="p">,</span> <span class="n">colorbar</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Logistic regression on 100 test students"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="Confusion matrix: 53 passed and predicted passed, 9 passed but predicted failed, 5 failed but predicted passed, 33 failed and predicted failed." src="images/evaluating-a-model-1.png"></div>
+<p>Each row is what really happened. Each column is what the model said.</p>
+<ul>
+<li><strong>Top left, 53:</strong> passed, and the model said passed. Right.</li>
+<li><strong>Bottom right, 33:</strong> failed, and the model said failed. Right.</li>
+<li><strong>Top right, 9:</strong> passed, but the model said failed. These are <strong>false alarms</strong>.</li>
+<li><strong>Bottom left, 5:</strong> failed, but the model said passed. These are the students we <strong>missed</strong>.</li>
+</ul>
+<p>The two mistakes are not equal. A false alarm costs the teacher a short talk with a student who was fine. A missed student gets no help at all.</p>
+<h2 id="step-3-turn-the-counts-into-scores">Step 3: turn the counts into scores</h2>
+<p><strong>Precision</strong> asks: when the model warns us, how often is it right? It warned about 9 + 33 = 42 students, and 33 of them really failed. 33 divided by 42 is about 0.79.</p>
+<p><strong>Recall</strong> asks: of all the students who failed, how many did we find? 5 + 33 = 38 students failed, and we found 33. 33 divided by 38 is about 0.87.</p>
+<p>The two often pull against each other. If you warn about every student, you miss nobody, so recall is perfect. But most warnings are false, so precision is poor.</p>
+<p><strong>F1</strong> puts both into one number. It is high only when precision and recall are both high.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span><span class="p">,</span> <span class="n">precision_score</span><span class="p">,</span> <span class="n">recall_score</span><span class="p">,</span> <span class="n">f1_score</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">guess</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_test</span><span class="p">)</span>
+    <span class="n">rows</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="s2">"accuracy"</span><span class="p">:</span> <span class="n">accuracy_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">guess</span><span class="p">),</span>
+        <span class="s2">"precision"</span><span class="p">:</span> <span class="n">precision_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">guess</span><span class="p">),</span>
+        <span class="s2">"recall"</span><span class="p">:</span> <span class="n">recall_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">guess</span><span class="p">),</span>
+        <span class="s2">"f1"</span><span class="p">:</span> <span class="n">f1_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">guess</span><span class="p">),</span>
+    <span class="p">}</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>accuracy</th>
+      <th>precision</th>
+      <th>recall</th>
+      <th>f1</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Logistic regression</th>
+      <td>0.86</td>
+      <td>0.79</td>
+      <td>0.87</td>
+      <td>0.82</td>
+    </tr>
+    <tr>
+      <th>Decision tree</th>
+      <td>0.76</td>
+      <td>0.68</td>
+      <td>0.71</td>
+      <td>0.69</td>
+    </tr>
+    <tr>
+      <th>Random forest</th>
+      <td>0.83</td>
+      <td>0.78</td>
+      <td>0.76</td>
+      <td>0.77</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>Every score goes from 0 to 1, and higher is better. In each line, the real answers come first and the guesses second. <code>.T</code> turns the table on its side so that each model gets a row.</p>
+<p>Logistic regression is best on all four, although the forest is almost level on precision. The single tree is last on all four.</p>
+<h2 id="step-4-choose-the-score-that-fits-the-problem">Step 4: choose the score that fits the problem</h2>
+<ul>
+<li><strong>Missing someone is worse:</strong> look at recall first. Finding students who need help is like this, and so is finding a disease.</li>
+<li><strong>A false alarm is worse:</strong> look at precision first. If a filter marks a real email as spam, you may never see it.</li>
+<li><strong>Both matter:</strong> look at F1.</li>
+<li><strong>Accuracy</strong> works when the groups are about the same size and both mistakes cost the same. If only 2 of every 100 students failed, a model that always says "passed" would be 98% accurate and find nobody.</li>
+</ul>
+<h2 id="step-5-check-for-overfitting">Step 5: check for overfitting</h2>
+<p>Compare the score on the training students with the score on the test students.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">train</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">)</span>
+    <span class="n">test</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">X_test</span><span class="p">,</span> <span class="n">y_test</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: training </span><span class="si">{</span><span class="n">train</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">, testing </span><span class="si">{</span><span class="n">test</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Logistic regression: training 0.80, testing 0.86
+Decision tree: training 0.99, testing 0.76
+Random forest: training 0.99, testing 0.83</pre></div>
+<ul>
+<li><strong>Decision tree:</strong> 0.99 in training but 0.76 in testing. This large gap means overfitting.</li>
+<li><strong>Random forest:</strong> there is a gap here too, but it is smaller.</li>
+<li><strong>Logistic regression:</strong> no sign of overfitting. It even did a little better in testing.</li>
+</ul>
+<p>A higher test score may look strange. It usually means that these 100 students happened to be slightly easier. That raises a good question: how much of our result is luck?</p>
+<h2 id="step-6-was-it-luck">Step 6: was it luck?</h2>
+<p>One test is one exam. To be surer, we can give several small exams using only the training students. This is called <strong>cross-validation</strong>.</p>
+<p>We cut the training set into 5 parts. The model learns from 4 and is tested on the fifth. We do this 5 times, so that each part is the exam once, and then take the average.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.model_selection</span><span class="w"> </span><span class="kn">import</span> <span class="n">cross_val_score</span>
+
+<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">model</span> <span class="ow">in</span> <span class="n">models</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+    <span class="n">scores</span> <span class="o">=</span> <span class="n">cross_val_score</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">X_train</span><span class="p">,</span> <span class="n">y_train</span><span class="p">,</span> <span class="n">cv</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">scores</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="s2">"average:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">scores</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Logistic regression [0.72 0.79 0.78 0.88 0.78] average: 0.79
+Decision tree [0.65 0.72 0.65 0.74 0.76] average: 0.7</pre><pre class="out" tabindex="0">Random forest [0.71 0.8  0.74 0.78 0.78] average: 0.76</pre></div>
+<p>The order of the models is the same: logistic regression first, then the forest, then the single tree. So our choice was not only luck.</p>
+<p>The averages are lower, though. Logistic regression gets about 0.79 here, against 0.86 on the test set. Our 100 test students were a little easy, so with new students we should expect about 80 right answers in 100, not 86. It is better to find that out now than to promise too much.</p>
+<p>This is also the fair way to compare models or try different settings, because the test set stays hidden until the end.</p>
+<h2 id="our-choice">Our choice</h2>
+<p>We choose <strong>logistic regression</strong>. It found the most students who needed help, 33 of 38. It shows no overfitting, and a teacher can understand why it gives a warning.</p>
+<p>Be honest about its limits when you present it:</p>
+<ul>
+<li>It still missed 5 students, so a teacher should not rely on it alone.</li>
+<li>With new students, expect it to be right for about 80 in 100, as cross-validation showed.</li>
+<li>It knows only three clues. It cannot see illness, money problems or trouble at home.</li>
+</ul>
+<p>You have now done a full machine learning project: you split the data, trained three models, measured their mistakes and chose one for a clear reason. To practise, use another small dataset with a yes or no answer and follow the same four lessons.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>The model warns us when the chance of failing is above 0.5. Try 0.3 instead. What happens to precision and recall?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">chance</span> <span class="o">=</span> <span class="n">best</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">X_test</span><span class="p">)[:,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="n">early</span> <span class="o">=</span> <span class="p">(</span><span class="n">chance</span> <span class="o">&gt;</span> <span class="mf">0.3</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"precision:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">precision_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">early</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"recall:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">recall_score</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">early</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span></code></pre></div><p>Recall goes up to 0.97, so we find 37 of the 38 students who failed. Precision falls to 0.65, so more of the warnings are false alarms. Neither setting is right or wrong. It depends on how much time the teacher has to talk to students.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><a href="trees-and-forests.html"><small>Previous lesson</small>How decision trees and random forests work</a><a class="next" href="index.html"><small>Finished</small>Back to the blog</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>
