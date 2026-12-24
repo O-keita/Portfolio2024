@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploring data with pandas | Omar Keita</title>
+<meta name="description" content="Ask the clean table real questions, and draw charts that answer them.">
+<meta property="og:title" content="Exploring data with pandas">
+<meta property="og:description" content="Ask the clean table real questions, and draw charts that answer them.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-exploring-data.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/exploring-data.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/exploring-data.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#pandas-for-beginners">Pandas for beginners</a> · lesson 3 of 3 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>Exploring data with pandas</h1>
+<p class="lede">Ask the clean table real questions, and draw charts that answer them.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/exploring-data.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/market_sales_clean.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-exploring-data.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol><li><a href="reading-data.html"><span>1</span>Reading data</a></li><li><a href="cleaning-data.html"><span>2</span>Cleaning data</a></li><li><a href="exploring-data.html" aria-current=page><span>3</span>Exploring data</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-open-the-clean-file">Step 1: open the clean file</a></li><li><a href="#step-2-work-out-the-money-from-each-sale">Step 2: work out the money from each sale</a></li><li><a href="#step-3-what-does-a-normal-sale-look-like">Step 3: what does a normal sale look like?</a></li><li><a href="#step-4-which-item-brings-in-the-most-money">Step 4: which item brings in the most money?</a></li><li><a href="#step-5-which-day-is-the-busiest">Step 5: which day is the busiest?</a></li><li><a href="#step-6-how-do-people-pay">Step 6: how do people pay?</a></li><li><a href="#what-we-learned">What we learned</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>The table is clean, so now we can ask it questions. Which item brings in the most money? Which day is the busiest? How do people pay?</p>
+<p>This stage is called <strong>exploratory data analysis</strong>, or EDA for short. It means looking at data from different sides until you understand what it says.</p>
+<p>The shop is not real, so these answers are only for practice. The steps are the same ones you would use on real data.</p>
+<h2 id="step-1-open-the-clean-file">Step 1: open the clean file</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/market_sales_clean.csv"</span>
+<span class="n">sales</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">parse_dates</span><span class="o">=</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span>
+<span class="n">sales</span><span class="o">.</span><span class="n">head</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sale_id</th>
+      <th>date</th>
+      <th>item</th>
+      <th>quantity</th>
+      <th>price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1</td>
+      <td>70</td>
+      <td>Cash</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>2026-06-01</td>
+      <td>Oil</td>
+      <td>5</td>
+      <td>120</td>
+      <td>Cash</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1</td>
+      <td>70</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>2026-06-01</td>
+      <td>Onions</td>
+      <td>2</td>
+      <td>50</td>
+      <td>Unknown</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>2026-06-02</td>
+      <td>Rice</td>
+      <td>1</td>
+      <td>60</td>
+      <td>Mobile money</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>This is the file we saved at the end of lesson 2. <code>matplotlib</code> is a tool for drawing charts, and we give it the short name <code>plt</code>.</p>
+<p>A CSV file is only text, so it forgets that our dates were real dates. <code>parse_dates=["date"]</code> tells pandas to turn them back.</p>
+<h2 id="step-2-work-out-the-money-from-each-sale">Step 2: work out the money from each sale</h2>
+<p>The table has the quantity and the price of one, but not the total. We can make a new column for it.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sales</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span> <span class="o">*</span> <span class="n">sales</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span>
+<span class="n">sales</span><span class="o">.</span><span class="n">head</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sale_id</th>
+      <th>date</th>
+      <th>item</th>
+      <th>quantity</th>
+      <th>price</th>
+      <th>payment</th>
+      <th>total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1</td>
+      <td>70</td>
+      <td>Cash</td>
+      <td>70</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>2026-06-01</td>
+      <td>Oil</td>
+      <td>5</td>
+      <td>120</td>
+      <td>Cash</td>
+      <td>600</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1</td>
+      <td>70</td>
+      <td>Mobile money</td>
+      <td>70</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>2026-06-01</td>
+      <td>Onions</td>
+      <td>2</td>
+      <td>50</td>
+      <td>Unknown</td>
+      <td>100</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>2026-06-02</td>
+      <td>Rice</td>
+      <td>1</td>
+      <td>60</td>
+      <td>Mobile money</td>
+      <td>60</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>The <code>*</code> sign means "multiply". pandas does it for every row at once. In the second row, 5 bottles of oil at 120 dalasi each make 600.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">8135</pre></div>
+<p>The shop took in 8,135 dalasi over the two weeks.</p>
+<h2 id="step-3-what-does-a-normal-sale-look-like">Step 3: what does a normal sale look like?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="s2">"Mean:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Median:"</span><span class="p">,</span> <span class="n">sales</span><span class="p">[</span><span class="s2">"total"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">())</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">Mean: 135.58
+Median: 100.0</pre></div>
+<p>The <strong>mean</strong> is what most people call the average: add everything up and divide by how many there are. The <strong>median</strong> is the middle value when all sales are in order.</p>
+<p>They are different here. The mean is about 136 dalasi and the median is 100. A few big sales pull the mean up, but they hardly touch the median. A chart makes this easier to see.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">hist</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="s2">"total"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">edgecolor</span><span class="o">=</span><span class="s2">"white"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"How much customers spend in one sale"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Total of the sale (dalasi)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Number of sales"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="Histogram of sale totals. Most sales are under 200 dalasi and one is at 600." src="images/exploring-data-1.png"></div>
+<p>This chart is a <strong>histogram</strong>. It splits the totals into ranges, and the height of each bar shows how many sales fall in that range.</p>
+<p>The tallest bars are on the left, so most sales are small. The bar far on the right is a single sale of 600 dalasi. That sale is not a mistake: it is the 5 bottles of oil we saw earlier. A value far from the others is called an <strong>outlier</strong>, and you should check it before you decide to remove it.</p>
+<h2 id="step-4-which-item-brings-in-the-most-money">Step 4: which item brings in the most money?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">by_item</span> <span class="o">=</span> <span class="n">sales</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"item"</span><span class="p">)[[</span><span class="s2">"quantity"</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">by_item</span> <span class="o">=</span> <span class="n">by_item</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"total"</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">by_item</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>quantity</th>
+      <th>total</th>
+    </tr>
+    <tr>
+      <th>item</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Oil</th>
+      <td>23</td>
+      <td>2760</td>
+    </tr>
+    <tr>
+      <th>Sugar</th>
+      <td>25</td>
+      <td>1750</td>
+    </tr>
+    <tr>
+      <th>Rice</th>
+      <td>29</td>
+      <td>1740</td>
+    </tr>
+    <tr>
+      <th>Onions</th>
+      <td>23</td>
+      <td>1150</td>
+    </tr>
+    <tr>
+      <th>Bread</th>
+      <td>49</td>
+      <td>735</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p><code>groupby("item")</code> puts all the rice sales together, all the bread sales together, and so on. <code>sum()</code> adds up each group. <code>sort_values</code> puts the biggest total first, because <code>ascending=False</code> means "from high to low".</p>
+<p>Bread sells the most pieces, 49, but brings in the least money, 735 dalasi. Oil sells only 23 but brings in 2,760. If we had only counted pieces, we would have picked the wrong item.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">by_item</span> <span class="o">=</span> <span class="n">by_item</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"total"</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">by_item</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by_item</span><span class="p">[</span><span class="s2">"total"</span><span class="p">])</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Oil brings in the most money"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Total sales (dalasi)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="Bar chart of total sales by item: Oil 2760, Sugar 1750, Rice 1740, Onions 1150, Bread 735 dalasi." src="images/exploring-data-2.png"></div>
+<p>A <strong>bar chart</strong> is good for comparing groups. <code>barh</code> draws the bars sideways, which leaves space for the names. We sorted again, this time from low to high, because <code>barh</code> starts drawing from the bottom.</p>
+<p>Look at the title too. It tells the reader the answer, not just the topic.</p>
+<h2 id="step-5-which-day-is-the-busiest">Step 5: which day is the busiest?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">days</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Monday"</span><span class="p">,</span> <span class="s2">"Tuesday"</span><span class="p">,</span> <span class="s2">"Wednesday"</span><span class="p">,</span> <span class="s2">"Thursday"</span><span class="p">,</span> <span class="s2">"Friday"</span><span class="p">,</span> <span class="s2">"Saturday"</span><span class="p">,</span> <span class="s2">"Sunday"</span><span class="p">]</span>
+
+<span class="n">sales</span><span class="p">[</span><span class="s2">"day"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sales</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">day_name</span><span class="p">()</span>
+<span class="n">by_day</span> <span class="o">=</span> <span class="n">sales</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"day"</span><span class="p">)[</span><span class="s2">"total"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
+<span class="n">by_day</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">day
+Monday       1300
+Tuesday       380
+Wednesday    1195
+Thursday      885
+Friday        965
+Saturday     2620
+Sunday        790
+Name: total, dtype: int64</pre></div>
+<p>Because <code>date</code> holds real dates, <code>dt.day_name()</code> can tell us the day of the week. This is the reward for fixing the dates in lesson 2.</p>
+<p>Without <code>reindex(days)</code>, pandas would put the days in alphabetical order, starting with Friday.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">by_day</span><span class="o">.</span><span class="n">index</span><span class="p">,</span> <span class="n">by_day</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Saturday is the busiest day"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Total sales (dalasi)"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xticks</span><span class="p">(</span><span class="n">rotation</span><span class="o">=</span><span class="mi">45</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><img class="chart" alt="Bar chart of total sales by day. Saturday is highest at 2620 dalasi." src="images/exploring-data-3.png"></div>
+<p>Saturday brings in 2,620 dalasi, about twice as much as Monday, the next best day. The comparison is fair because our two weeks have exactly two of each day.</p>
+<p>Two weeks is still a short time, though. We can say that Saturday was the busiest day in this list. We cannot say that it always will be.</p>
+<h2 id="step-6-how-do-people-pay">Step 6: how do people pay?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="p">[</span><span class="s2">"payment"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">payment
+Cash            31
+Mobile money    26
+Unknown          3
+Name: count, dtype: int64</pre></div>
+<p>Cash is a little ahead, with 31 sales against 26 for mobile money. We do not know about 3 sales. The gap is only 5, so it would be wrong to say that customers clearly prefer cash.</p>
+<h2 id="what-we-learned">What we learned</h2>
+<ul>
+<li>Oil brings in the most money, even though bread sells the most pieces.</li>
+<li>Saturday is the busiest day.</li>
+<li>Most sales are small, and a few big ones pull the average up.</li>
+<li>Cash and mobile money are close.</li>
+</ul>
+<p>A shop owner could use this to keep enough oil in stock and be ready for Saturdays. Remember one limit: we filled in 6 quantities ourselves in lesson 2, so the totals are close, not exact.</p>
+<p>You have now read, cleaned and explored a table. The same steps work on much larger ones. To practise, choose a small dataset about something you like, such as football, music or the weather, and go through the three lessons again with it.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>Which single sale brought in the most money? Try to show the three biggest sales.</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">nlargest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"total"</span><span class="p">)</span></code></pre></div><p><code>nlargest(3, "total")</code> gives the 3 rows with the highest total. All three are sales of oil, and the biggest is 600 dalasi.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><a href="cleaning-data.html"><small>Previous lesson</small>Cleaning data with pandas</a><a class="next" href="index.html"><small>Finished</small>Back to all lessons</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>

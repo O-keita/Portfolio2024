@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reading data with pandas | Omar Keita</title>
+<meta name="description" content="Open a table in Python, look around, and spot what is wrong with it.">
+<meta property="og:title" content="Reading data with pandas">
+<meta property="og:description" content="Open a table in Python, look around, and spot what is wrong with it.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-reading-data.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/reading-data.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/reading-data.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#pandas-for-beginners">Pandas for beginners</a> · lesson 1 of 3 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>Reading data with pandas</h1>
+<p class="lede">Open a table in Python, look around, and spot what is wrong with it.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/reading-data.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/market_sales.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-reading-data.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol><li><a href="reading-data.html" aria-current=page><span>1</span>Reading data</a></li><li><a href="cleaning-data.html"><span>2</span>Cleaning data</a></li><li><a href="exploring-data.html"><span>3</span>Exploring data</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#step-1-bring-in-pandas">Step 1: bring in pandas</a></li><li><a href="#step-2-open-the-file">Step 2: open the file</a></li><li><a href="#step-3-look-at-the-first-rows">Step 3: look at the first rows</a></li><li><a href="#step-4-how-big-is-the-table">Step 4: how big is the table?</a></li><li><a href="#step-5-what-is-in-each-column">Step 5: what is in each column?</a></li><li><a href="#step-6-a-quick-summary-of-the-numbers">Step 6: a quick summary of the numbers</a></li><li><a href="#step-7-check-the-text">Step 7: check the text</a></li><li><a href="#what-we-found">What we found</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>A small shop writes down every sale: the date, the item, how many were sold, the price, and how the customer paid. After two weeks there is a long list. Which item brings in the most money? Which day is the busiest?</p>
+<p>Python can answer both questions in seconds. First we have to open the list and check that we can trust it, and that is what this lesson is about.</p>
+<p>You do not need to know any programming. Every line of code is explained.</p>
+<p><strong>About the data:</strong> the shop is not real. I made up this small table for practice and put mistakes in it on purpose, so that we have something to fix in lesson 2. Prices are in dalasi, the money used in The Gambia.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need a place to write and run Python. Google Colab is free and works in your browser, so there is nothing to install.</p>
+<ol>
+<li>Go to <a target="_blank" rel="noopener" href="https://colab.research.google.com">colab.research.google.com</a> and sign in with a Google account.</li>
+<li>Choose <strong>New notebook</strong>.</li>
+<li>Click inside the grey box, which is called a <strong>cell</strong>. Type or paste code there.</li>
+<li>Press the play button on the left of the cell to run it. The answer appears underneath.</li>
+</ol>
+<p>Run the cells in order, from top to bottom. Each one depends on the ones before it.</p>
+<h2 id="step-1-bring-in-pandas">Step 1: bring in pandas</h2>
+<p><strong>pandas</strong> is a free tool for working with tables in Python. Think of it as a spreadsheet that you control by typing.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span></code></pre></div>
+<p><code>import pandas</code> means "get this tool ready". <code>as pd</code> gives it a short name, so we can type <code>pd</code> instead of <code>pandas</code> every time. Nothing appears when you run this cell, and that is normal.</p>
+<h2 id="step-2-open-the-file">Step 2: open the file</h2>
+<p>Our table is saved as a <strong>CSV file</strong>. CSV stands for "comma-separated values". It is a plain text file where each line is one row, and commas separate the columns.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/market_sales.csv"</span>
+<span class="n">sales</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span></code></pre></div>
+<p>The first line saves the web address of the file under the name <code>url</code>. The second line tells pandas to read the file, and saves the table under the name <code>sales</code>.</p>
+<p>A name that holds something is called a <strong>variable</strong>. A table inside pandas is called a <strong>DataFrame</strong>.</p>
+<p>If the file is on your own computer, upload it to Colab with the folder icon on the left, then write its name instead: <code>pd.read_csv("market_sales.csv")</code>.</p>
+<h2 id="step-3-look-at-the-first-rows">Step 3: look at the first rows</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">head</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sale_id</th>
+      <th>date</th>
+      <th>item</th>
+      <th>quantity</th>
+      <th>price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>1</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1.0</td>
+      <td>70.0</td>
+      <td>Cash</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>2</td>
+      <td>2026-06-01</td>
+      <td>Oil</td>
+      <td>5.0</td>
+      <td>120.0</td>
+      <td>Cash</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>3</td>
+      <td>2026-06-01</td>
+      <td>Sugar</td>
+      <td>1.0</td>
+      <td>70.0</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>4</td>
+      <td>2026-06-01</td>
+      <td>Onions</td>
+      <td>2.0</td>
+      <td>50.0</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>5</td>
+      <td>2026-06-02</td>
+      <td>Rice</td>
+      <td>1.0</td>
+      <td>60.0</td>
+      <td>Mobile money</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p><code>head()</code> shows the first 5 rows. Each <strong>row</strong> is one sale. Each <strong>column</strong> is one fact about that sale:</p>
+<ul>
+<li><code>sale_id</code>: the number of the sale</li>
+<li><code>date</code>: the day it happened</li>
+<li><code>item</code>: what was sold</li>
+<li><code>quantity</code>: how many were sold</li>
+<li><code>price</code>: the price of one, in dalasi</li>
+<li><code>payment</code>: how the customer paid</li>
+</ul>
+<p>Two things may look strange. The numbers on the far left, which start from 0, are not part of our data. pandas adds them to count the rows, and it always starts from 0.</p>
+<p>The other is <code>NaN</code> in the payment column. It means "not a number", but read it as <strong>empty</strong>. Nobody wrote down how that customer paid.</p>
+<h2 id="step-4-how-big-is-the-table">Step 4: how big is the table?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">shape</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">(62, 6)</pre></div>
+<p>The first number is the rows and the second is the columns. We have 62 rows and 6 columns.</p>
+<h2 id="step-5-what-is-in-each-column">Step 5: what is in each column?</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">info</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">&lt;class &#x27;pandas.core.frame.DataFrame&#x27;&gt;
+RangeIndex: 62 entries, 0 to 61
+Data columns (total 6 columns):
+ #   Column    Non-Null Count  Dtype  
+---  ------    --------------  -----  
+ 0   sale_id   62 non-null     int64  
+ 1   date      62 non-null     object 
+ 2   item      62 non-null     object 
+ 3   quantity  58 non-null     float64
+ 4   price     60 non-null     float64
+ 5   payment   59 non-null     object 
+dtypes: float64(2), int64(1), object(3)
+memory usage: 3.0+ KB</pre></div>
+<p>This looks busy, but only two parts matter for now.</p>
+<p><strong>Non-Null Count</strong> is how many rows are filled in. The table has 62 rows, so any column with fewer than 62 has empty cells. <code>quantity</code> has 58, <code>price</code> has 60 and <code>payment</code> has 59.</p>
+<p><strong>Dtype</strong> is the type of data in the column:</p>
+<ul>
+<li><code>int64</code> means whole numbers, such as 3.</li>
+<li><code>float64</code> means numbers that can have a decimal point, such as 3.0.</li>
+<li><code>object</code> means text. Newer versions of pandas may write <code>str</code> instead.</li>
+</ul>
+<p>Notice that <code>date</code> is <code>object</code>. To pandas, our dates are only text for now. We will fix that in lesson 2.</p>
+<h2 id="step-6-a-quick-summary-of-the-numbers">Step 6: a quick summary of the numbers</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="p">[[</span><span class="s2">"quantity"</span><span class="p">,</span> <span class="s2">"price"</span><span class="p">]]</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>quantity</th>
+      <th>price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>count</th>
+      <td>58.000000</td>
+      <td>60.000000</td>
+    </tr>
+    <tr>
+      <th>mean</th>
+      <td>5.827586</td>
+      <td>57.750000</td>
+    </tr>
+    <tr>
+      <th>std</th>
+      <td>25.988620</td>
+      <td>33.107747</td>
+    </tr>
+    <tr>
+      <th>min</th>
+      <td>-3.000000</td>
+      <td>15.000000</td>
+    </tr>
+    <tr>
+      <th>25%</th>
+      <td>1.000000</td>
+      <td>41.250000</td>
+    </tr>
+    <tr>
+      <th>50%</th>
+      <td>2.000000</td>
+      <td>60.000000</td>
+    </tr>
+    <tr>
+      <th>75%</th>
+      <td>3.000000</td>
+      <td>70.000000</td>
+    </tr>
+    <tr>
+      <th>max</th>
+      <td>200.000000</td>
+      <td>120.000000</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>The names inside the square brackets choose which columns to use. <code>describe()</code> then gives a summary of each one:</p>
+<ul>
+<li><code>count</code>: how many values are filled in</li>
+<li><code>mean</code>: the average</li>
+<li><code>std</code>: how spread out the values are</li>
+<li><code>min</code> and <code>max</code>: the smallest and the largest value</li>
+<li><code>50%</code>: the middle value, also called the <strong>median</strong></li>
+<li><code>25%</code> and <code>75%</code>: a quarter of the values are at or below the first, and three quarters are at or below the second</li>
+</ul>
+<p>Now look closely at <code>quantity</code>. The smallest value is -3, but a shop cannot sell minus three of something. The largest is 200, while the middle value is only 2. Both need checking.</p>
+<h2 id="step-7-check-the-text">Step 7: check the text</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="s2">"item"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">[&#x27;Sugar&#x27; &#x27;Oil&#x27; &#x27;Onions&#x27; &#x27;Rice&#x27; &#x27;Bread&#x27; &#x27;sugar &#x27; &#x27; Bread&#x27; &#x27;rice&#x27; &#x27;RICE&#x27;
+ &#x27;onions&#x27;]</pre></div>
+<p><code>unique()</code> lists every different value in a column, and <code>print</code> shows the result on the screen. The shop sells only five items, but we see ten names. To a computer, <code>Rice</code>, <code>rice</code> and <code>RICE</code> are three different things. Even a space matters: <code>sugar</code> has one at the end and <code>Bread</code> has one at the start.</p>
+<h2 id="what-we-found">What we found</h2>
+<p>We have not changed anything yet. We only looked, and we already know what needs fixing:</p>
+<ul>
+<li>some cells are empty in <code>quantity</code>, <code>price</code> and <code>payment</code></li>
+<li>two quantities look wrong: -3 and 200</li>
+<li>the same item is written in different ways</li>
+<li>the dates are stored as text</li>
+</ul>
+<p>If we had started adding up sales straight away, our answers would have been wrong and nothing would have warned us. This is why looking comes first.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>How would you see the first 10 rows instead of the first 5? And how would you list the different payment types?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">sales</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sales</span><span class="p">[</span><span class="s2">"payment"</span><span class="p">]</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span></code></pre></div><p>Run each line in its own cell, because Colab shows only the last result in a cell. The payment types are <code>Cash</code>, <code>Mobile money</code> and <code>nan</code>, which is an empty cell.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><span></span><a class="next" href="cleaning-data.html"><small>Next lesson</small>Cleaning data with pandas</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+sale_id,date,item,quantity,price,payment
+1,2026-06-01,Sugar,1,70,Cash
+2,2026-06-01,Oil,5,120,Cash
+3,2026-06-01,Sugar,1,70,Mobile money
+4,2026-06-01,Onions,2,50,Unknown
+5,2026-06-02,Rice,1,60,Mobile money
+6,2026-06-02,Bread,2,15,Cash
+7,2026-06-02,Bread,2,15,Cash
+8,2026-06-02,Bread,2,15,Cash
+9,2026-06-03,Oil,3,120,Mobile money
+10,2026-06-03,Bread,4,15,Cash
+11,2026-06-03,Rice,2,60,Cash
+12,2026-06-03,Sugar,2,70,Mobile money
+13,2026-06-04,Bread,2,15,Cash
+14,2026-06-04,Sugar,4,70,Cash
+15,2026-06-04,Onions,1,50,Cash
+16,2026-06-04,Sugar,2,70,Cash
+17,2026-06-05,Bread,6,15,Cash
+18,2026-06-05,Oil,3,120,Cash
+19,2026-06-05,Sugar,2,70,Mobile money
+20,2026-06-05,Bread,5,15,Mobile money
+21,2026-06-06,Sugar,1,70,Cash
+22,2026-06-06,Sugar,1,70,Cash
+23,2026-06-06,Onions,2,50,Mobile money
+24,2026-06-06,Sugar,5,70,Cash
+25,2026-06-06,Sugar,1,70,Cash
+26,2026-06-06,Oil,2,120,Mobile money
+27,2026-06-06,Onions,3,50,Mobile money
+28,2026-06-06,Rice,1,60,Cash
+29,2026-06-06,Bread,3,15,Cash
+30,2026-06-07,Onions,2,50,Unknown
+31,2026-06-07,Rice,3,60,Cash
+32,2026-06-07,Rice,2,60,Cash
+33,2026-06-07,Rice,1,60,Cash
+34,2026-06-08,Rice,3,60,Mobile money
+35,2026-06-08,Rice,1,60,Mobile money
+36,2026-06-08,Onions,2,50,Mobile money
+37,2026-06-08,Oil,1,120,Mobile money
+38,2026-06-09,Rice,2,60,Mobile money
+39,2026-06-09,Onions,1,50,Mobile money
+40,2026-06-09,Rice,1,60,Mobile money
+41,2026-06-10,Rice,2,60,Mobile money
+42,2026-06-10,Sugar,5,70,Mobile money
+43,2026-06-10,Bread,3,15,Cash
+44,2026-06-11,Rice,4,60,Mobile money
+45,2026-06-11,Bread,3,15,Mobile money
+46,2026-06-11,Onions,2,50,Mobile money
+47,2026-06-12,Onions,3,50,Unknown
+48,2026-06-12,Oil,1,120,Cash
+49,2026-06-12,Bread,2,15,Cash
+50,2026-06-13,Rice,2,60,Cash
+51,2026-06-13,Rice,4,60,Cash
+52,2026-06-13,Onions,2,50,Mobile money
+53,2026-06-13,Oil,3,120,Cash
+54,2026-06-13,Bread,6,15,Cash
+55,2026-06-13,Oil,4,120,Mobile money
+56,2026-06-13,Bread,3,15,Cash
+57,2026-06-13,Bread,2,15,Mobile money
+58,2026-06-14,Onions,3,50,Mobile money
+59,2026-06-14,Bread,4,15,Cash
+60,2026-06-14,Oil,1,120,Mobile money

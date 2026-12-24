@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cleaning data with pandas | Omar Keita</title>
+<meta name="description" content="Fix repeated rows, messy names, impossible numbers and empty cells, one at a time.">
+<meta property="og:title" content="Cleaning data with pandas">
+<meta property="og:description" content="Fix repeated rows, messy names, impossible numbers and empty cells, one at a time.">
+<meta property="og:image" content="https://omarkeita.tech/blog/images/cover-cleaning-data.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://omarkeita.tech/blog/cleaning-data.html">
+<link rel="canonical" href="https://omarkeita.tech/blog/cleaning-data.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="blog.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<nav aria-label="Main">
+  <a class="nav-logo" href="../index.html"><span>Omar</span> Keita</a>
+  <div class="nav-links"><a href="../index.html">Home</a><a href="index.html">Blog</a></div>
+</nav>
+<main id="main">
+<article class="lesson">
+<header>
+<div>
+<p class="meta"><a href="index.html#pandas-for-beginners">Pandas for beginners</a> · lesson 2 of 3 · about 5 minutes to read · <time datetime="2026-12-24">24 December 2026</time></p>
+<h1>Cleaning data with pandas</h1>
+<p class="lede">Fix repeated rows, messy names, impossible numbers and empty cells, one at a time.</p>
+<p class="actions"><a class="btn" href="https://colab.research.google.com/github/O-keita/Portfolio2024/blob/main/blog/notebooks/cleaning-data.ipynb" target="_blank" rel="noopener">Open the notebook in Colab</a><a href="data/market_sales.csv" download>Download the data</a></p>
+</div>
+<img src="images/cover-cleaning-data.svg" width="800" height="450" alt="">
+</header>
+<nav class="steps" aria-label="Lessons in this series"><ol><li><a href="reading-data.html"><span>1</span>Reading data</a></li><li><a href="cleaning-data.html" aria-current=page><span>2</span>Cleaning data</a></li><li><a href="exploring-data.html"><span>3</span>Exploring data</a></li></ol></nav>
+<div class="columns">
+<aside><nav aria-label="In this lesson"><p>In this lesson</p><ul><li><a href="#step-1-open-the-file-and-make-a-copy">Step 1: open the file and make a copy</a></li><li><a href="#step-2-remove-repeated-rows">Step 2: remove repeated rows</a></li><li><a href="#step-3-write-each-item-name-one-way">Step 3: write each item name one way</a></li><li><a href="#step-4-find-the-impossible-numbers">Step 4: find the impossible numbers</a></li><li><a href="#step-5-fill-the-empty-cells">Step 5: fill the empty cells</a></li><li><a href="#step-6-give-each-column-the-right-type">Step 6: give each column the right type</a></li><li><a href="#step-7-save-your-work">Step 7: save your work</a></li><li><a href="#what-we-changed">What we changed</a></li><li><a href="#try-it-yourself">Try it yourself</a></li></ul></nav></aside>
+<div class="content">
+<p>In lesson 1 we opened the sales list of a small shop and found problems: empty cells, strange numbers and item names written in different ways. In this lesson we fix them.</p>
+<p>Cleaning data means correcting or removing what is wrong, so that our answers can be trusted. Often there is more than one way to fix a problem. What matters is that you can explain why you chose yours.</p>
+<p>The shop is not real. I made the table for practice and put the mistakes in on purpose.</p>
+<h2 id="step-1-open-the-file-and-make-a-copy">Step 1: open the file and make a copy</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">url</span> <span class="o">=</span> <span class="s2">"https://raw.githubusercontent.com/O-keita/Portfolio2024/main/blog/data/market_sales.csv"</span>
+<span class="n">sales</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+<span class="n">clean</span> <span class="o">=</span> <span class="n">sales</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">shape</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">(62, 6)</pre></div>
+<p><code>copy()</code> makes a second table called <code>clean</code>. We will change only that one. The original stays safe in <code>sales</code>, so if we make a mistake we can go back.</p>
+<h2 id="step-2-remove-repeated-rows">Step 2: remove repeated rows</h2>
+<p>Sometimes the same sale is written down twice. That is called a <strong>duplicate</strong>, and it makes the shop look like it sold more than it did.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="p">[</span><span class="n">clean</span><span class="o">.</span><span class="n">duplicated</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="kc">False</span><span class="p">)]</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sale_id</th>
+      <th>date</th>
+      <th>item</th>
+      <th>quantity</th>
+      <th>price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>11</th>
+      <td>12</td>
+      <td>2026-06-03</td>
+      <td>Sugar</td>
+      <td>2.0</td>
+      <td>70.0</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>12</td>
+      <td>2026-06-03</td>
+      <td>Sugar</td>
+      <td>2.0</td>
+      <td>70.0</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>41</th>
+      <td>41</td>
+      <td>2026-06-10</td>
+      <td>Rice</td>
+      <td>2.0</td>
+      <td>60.0</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>42</th>
+      <td>41</td>
+      <td>2026-06-10</td>
+      <td>Rice</td>
+      <td>2.0</td>
+      <td>60.0</td>
+      <td>Mobile money</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p><code>duplicated()</code> finds rows that are exactly the same as another row. <code>keep=False</code> tells it to show every copy, so that we can compare them.</p>
+<p>Sale 12 appears twice, and so does sale 41. A sale number should be used only once, so these are the same sales written down again. We keep one of each:</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">drop_duplicates</span><span class="p">()</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">shape</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">(60, 6)</pre></div>
+<p>We went from 62 rows to 60.</p>
+<p>Notice that we wrote <code>clean =</code> at the start. pandas gives back a new table and does not change the old one, so we have to save the result. Forgetting this is a very common mistake.</p>
+<h2 id="step-3-write-each-item-name-one-way">Step 3: write each item name one way</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="p">[</span><span class="s2">"item"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"item"</span><span class="p">]</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">str</span><span class="o">.</span><span class="n">title</span><span class="p">()</span>
+<span class="n">clean</span><span class="p">[</span><span class="s2">"item"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">item
+Bread     15
+Rice      14
+Sugar     11
+Onions    11
+Oil        9
+Name: count, dtype: int64</pre></div>
+<p>Read the first line from left to right:</p>
+<ul>
+<li><code>.str.strip()</code> removes spaces at the start and the end</li>
+<li><code>.str.title()</code> makes the first letter big and the rest small</li>
+</ul>
+<p>So <code>RICE</code> and <code>rice</code> both become <code>Rice</code>, and <code>sugar</code> becomes <code>Sugar</code>.</p>
+<p><code>value_counts()</code> counts how many rows each name has. We now have five items, as we should.</p>
+<h2 id="step-4-find-the-impossible-numbers">Step 4: find the impossible numbers</h2>
+<p>We ask pandas for sales where the quantity is 0 or less, or more than 50.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">wrong</span> <span class="o">=</span> <span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">50</span><span class="p">)</span>
+<span class="n">clean</span><span class="p">[</span><span class="n">wrong</span><span class="p">]</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sale_id</th>
+      <th>date</th>
+      <th>item</th>
+      <th>quantity</th>
+      <th>price</th>
+      <th>payment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>19</th>
+      <td>19</td>
+      <td>2026-06-05</td>
+      <td>Sugar</td>
+      <td>-3.0</td>
+      <td>70.0</td>
+      <td>Mobile money</td>
+    </tr>
+    <tr>
+      <th>58</th>
+      <td>57</td>
+      <td>2026-06-13</td>
+      <td>Bread</td>
+      <td>200.0</td>
+      <td>15.0</td>
+      <td>Mobile money</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p>The <code>|</code> sign means "or". The first line checks every row and marks it True or False. The second line shows only the rows marked True.</p>
+<p>Where did 50 come from? We chose it. Most sales in this shop are for 1 to 3 things, so anything above 50 deserves a look. In a real shop, you would ask the owner first, because a big order can be real.</p>
+<p>Here we decide that both are typing mistakes. We do not know the correct numbers, so we make those two cells empty and deal with them in the next step.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">wrong</span><span class="p">,</span> <span class="s2">"quantity"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">isnull</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">sale_id     0
+date        0
+item        0
+quantity    6
+price       2
+payment     3
+dtype: int64</pre></div>
+<p><code>loc</code> lets us choose exactly which cells to change: the rows marked <code>wrong</code>, in the column <code>quantity</code>. <code>None</code> means empty.</p>
+<p><code>isnull().sum()</code> counts the empty cells in each column. <code>quantity</code> had 4 empty cells, and now it has 6, because we added two.</p>
+<h2 id="step-5-fill-the-empty-cells">Step 5: fill the empty cells</h2>
+<p>There is no single rule for empty cells. Look at each column and ask: what is the most sensible value here?</p>
+<p><strong>Price.</strong> Let us check whether each item always has the same price.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"item"</span><span class="p">)[</span><span class="s2">"price"</span><span class="p">]</span><span class="o">.</span><span class="n">agg</span><span class="p">([</span><span class="s2">"min"</span><span class="p">,</span> <span class="s2">"max"</span><span class="p">])</span></code></pre></div><div class="result"><p class="result-label">Result</p><div class="tbl" tabindex="0"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>min</th>
+      <th>max</th>
+    </tr>
+    <tr>
+      <th>item</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Bread</th>
+      <td>15.0</td>
+      <td>15.0</td>
+    </tr>
+    <tr>
+      <th>Oil</th>
+      <td>120.0</td>
+      <td>120.0</td>
+    </tr>
+    <tr>
+      <th>Onions</th>
+      <td>50.0</td>
+      <td>50.0</td>
+    </tr>
+    <tr>
+      <th>Rice</th>
+      <td>60.0</td>
+      <td>60.0</td>
+    </tr>
+    <tr>
+      <th>Sugar</th>
+      <td>70.0</td>
+      <td>70.0</td>
+    </tr>
+  </tbody>
+</table></div></div>
+<p><code>groupby("item")</code> puts the rows into groups, one for each item. <code>agg</code> then finds the lowest and the highest price in each group. They are the same every time, so an item never changes price in this table. An empty price for sugar must be 70, and for rice it must be 60.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">usual_price</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"item"</span><span class="p">)[</span><span class="s2">"price"</span><span class="p">]</span><span class="o">.</span><span class="n">transform</span><span class="p">(</span><span class="s2">"median"</span><span class="p">)</span>
+<span class="n">clean</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">usual_price</span><span class="p">)</span></code></pre></div>
+<p>The first line finds the usual price of the item in each row. <code>fillna</code> means "fill the empty cells", and it leaves the other cells alone.</p>
+<p><strong>Quantity.</strong> Here we cannot know the true number, so we use the <strong>median</strong>. Put all the quantities in order from smallest to largest, and the median is the one in the middle.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">middle</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
+<span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">middle</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">middle</span><span class="p">)</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">2.0</pre></div>
+<p>The middle value is 2, so the 6 empty quantities become 2. The median is a good choice because a few very large or very small numbers hardly move it. Remember that these 6 values are guesses. If you share your results, say so.</p>
+<p><strong>Payment.</strong> This one is text, so there is no middle value. We could guess "Cash", but it is more honest to say that we do not know.</p>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="p">[</span><span class="s2">"payment"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"payment"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">"Unknown"</span><span class="p">)</span></code></pre></div>
+<h2 id="step-6-give-each-column-the-right-type">Step 6: give each column the right type</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="p">[</span><span class="s2">"date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">clean</span><span class="p">[</span><span class="s2">"date"</span><span class="p">])</span>
+<span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"quantity"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">clean</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="s2">"price"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">info</span><span class="p">()</span></code></pre></div><div class="result"><p class="result-label">Result</p><pre class="out" tabindex="0">&lt;class &#x27;pandas.core.frame.DataFrame&#x27;&gt;
+Index: 60 entries, 0 to 61
+Data columns (total 6 columns):
+ #   Column    Non-Null Count  Dtype         
+---  ------    --------------  -----         
+ 0   sale_id   60 non-null     int64         
+ 1   date      60 non-null     datetime64[ns]
+ 2   item      60 non-null     object        
+ 3   quantity  60 non-null     int64         
+ 4   price     60 non-null     int64         
+ 5   payment   60 non-null     object        
+dtypes: datetime64[ns](1), int64(3), object(2)
+memory usage: 3.3+ KB</pre></div>
+<p><code>to_datetime</code> turns the text into real dates, so later we can ask which day of the week a sale happened. <code>astype(int)</code> turns 2.0 into 2, because the shop sells whole things.</p>
+<p>Check the result: 60 rows, and every column has 60 filled in. Nothing is missing.</p>
+<h2 id="step-7-save-your-work">Step 7: save your work</h2>
+<div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">clean</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"market_sales_clean.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span></code></pre></div>
+<p>This saves the clean table as a new file. <code>index=False</code> leaves out the row numbers that pandas added. In Colab, the file appears under the folder icon on the left. Download it if you want to keep it, because Colab deletes files when your session ends.</p>
+<h2 id="what-we-changed">What we changed</h2>
+<ul>
+<li>Removed 2 repeated rows.</li>
+<li>Wrote every item name one way, so 10 names became 5.</li>
+<li>Treated 2 impossible quantities as mistakes.</li>
+<li>Filled 2 prices with the usual price of the item.</li>
+<li>Filled 6 quantities with the middle value, 2.</li>
+<li>Marked 3 payments as "Unknown".</li>
+<li>Turned the dates from text into real dates.</li>
+</ul>
+<p>Always keep a list like this. Anyone who reads your work can then see what you did and decide whether they agree.</p>
+<section class="exercise"><h2 id="try-it-yourself">Try it yourself</h2><p>Suppose you decided to remove the rows with an unknown payment. How would you do it, and how many rows would be left?</p><details><summary>Show the answer</summary><div class="code"><button class="copy" type="button">Copy</button><pre tabindex="0"><code><span class="n">known</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="n">clean</span><span class="p">[</span><span class="s2">"payment"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"Unknown"</span><span class="p">]</span>
+<span class="n">known</span><span class="o">.</span><span class="n">shape</span></code></pre></div><p><code>!=</code> means "is not equal to". You would have 57 rows left. The cost is losing three sales whose other details are useful, which is why we kept them.</p></details></section>
+<nav class="pager" aria-label="Next and previous lesson"><a href="reading-data.html"><small>Previous lesson</small>Reading data with pandas</a><a class="next" href="exploring-data.html"><small>Next lesson</small>Exploring data with pandas</a></nav>
+</div>
+</div>
+</article>
+</main>
+<footer>© 2026 Omar Keita · Banjul, Gambia</footer>
+<script src="blog.js"></script>
+</body>
+</html>
